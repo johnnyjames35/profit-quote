@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<svg width="230" height="57" preserveAspectRatio="xMinYMin meet" viewBox="0 0 230 57" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>ProfitQuote</title>
+	<desc>Checklist and rising arrow with the ProfitQuote wordmark and tagline.</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="230" height="57"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-57)" style="clip-path: url(#clip)">
+		<g transform="">
+			<path d="M 24 8 L 5 8 L 5 49 L 31 49 L 41 39 L 41 29 " style="stroke: rgb(26%,85%,96%); stroke-linecap: round; stroke-width: 2.7; fill: none; fill-rule: evenodd;"/>
+			<path d="M 31 49 L 31 39 L 41 39 " style="stroke: rgb(26%,85%,96%); stroke-linecap: round; stroke-width: 2.7; fill: none; fill-rule: evenodd;"/>
+			<path d="M 11 35 L 14 32 L 19 38 " style="stroke: rgb(40%,92%,64%); stroke-linecap: round; stroke-width: 2.7; fill: none; fill-rule: evenodd;"/>
+			<path d="M 11 26 L 14 23 L 19 29 " style="stroke: rgb(40%,92%,64%); stroke-linecap: round; stroke-width: 2.7; fill: none; fill-rule: evenodd;"/>
+			<path d="M 11 17 L 14 14 L 19 20 " style="stroke: rgb(40%,92%,64%); stroke-linecap: round; stroke-width: 2.7; fill: none; fill-rule: evenodd;"/>
+			<path d="M 22 35 L 27 35 " style="stroke: rgb(26%,85%,96%); stroke-linecap: round; stroke-width: 2.7; fill: none; fill-rule: evenodd;"/>
+			<path d="M 23 12 L 32 21 L 38 18 L 50 31 " style="stroke: rgb(40%,92%,64%); stroke-linecap: round; stroke-width: 2.7; fill: none; fill-rule: evenodd;"/>
+			<path d="M 42 31 L 50 31 L 50 23 " style="stroke: rgb(40%,92%,64%); stroke-linecap: round; stroke-width: 2.7; fill: none; fill-rule: evenodd;"/>
+			<text x="60" y="27" style="font-family: Helvetica-Bold; font-size: 25px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,54) scale(1,-1)">ProfitQuote</text>
+			<text x="61" y="12" style="font-family: Helvetica; font-size: 10px;fill: rgb(78%,85%,90%); stroke:none;" transform="translate(0,24) scale(1,-1)">Quote smarter. Protect profit.</text>
+		</g>
+	</g>
+</svg>
