@@ -39,9 +39,27 @@ section.pq-figures{background:var(--gold);color:var(--ink);padding:64px 0}
 @media(max-width:800px){section.pq-figures{padding:48px 0}.pq-grid{grid-template-columns:1fr}.pq-figures a.pq-btn{width:100%}}
 </style>
 <style>.pq-brand{display:inline-flex;align-items:center;gap:8px;color:#fff;line-height:1;white-space:nowrap}.pq-brand-mark{flex:none;width:37px;height:37px;background:url("/profitquote-logo.png") -14px -7px/64px 64px no-repeat}.pq-brand-q{color:#43d9f5}.pq-brand small{display:block;margin-top:4px;color:#d1e2eb;font-size:.59rem;font-weight:600}</style>
+<style>
+.button.pq-job-sheet{background:#69edaa;color:#102d24!important}
+.button.pq-job-sheet:hover{background:#9af7c8}
+.button.pq-job-sheet:focus-visible{outline:3px solid #fff;outline-offset:3px}
+nav .links{gap:clamp(10px,1.4vw,22px)}
+nav .links .button{min-height:44px;padding:10px 14px;white-space:nowrap}
+@media(max-width:980px){
+  nav.wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;height:auto;padding:10px 0}
+  nav .brand{justify-self:start}
+  nav .mobile-menu{display:block}
+  nav .mobile-menu-panel{right:0}
+  nav .links{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  nav .links>a:not(.button){display:none!important}
+  nav .links .button{width:100%;padding:8px;white-space:normal;text-align:center;line-height:1.2}
+  nav .desktop-label{display:none}
+  nav .mobile-label{display:inline}
+}
+</style>
 </head><body>
-<nav class="wrap" aria-label="Main navigation"><a class="brand pq-brand" href="/" aria-label="ProfitQuote home"><span class="pq-brand-mark" aria-hidden="true"></span><span>Profit<span class="pq-brand-q">Q</span>uote<small>Quote smarter. Protect profit.</small></span></a><details class="mobile-menu"><summary>Menu</summary><div class="mobile-menu-panel"><a href="#how">How it works</a><a href="/profitquote-customer-guide.pdf" target="_blank" rel="noopener">Customer Guide</a><a href="#example">Example</a><a href="/knowledge-centre.html">Trade Guides</a><a href="#pricing">Pricing</a><a href="/dashboard?login=1">Sign in</a></div></details><div class="links"><a href="#how">How it works</a><a href="/profitquote-customer-guide.pdf" target="_blank" rel="noopener">Customer Guide</a><a href="#example">Example</a><a class="guides-link" href="/knowledge-centre.html">Trade Guides</a><a href="#pricing">Pricing</a><a href="/dashboard?login=1">Sign in</a><a class="button" href="/dashboard?try=1"><span class="desktop-label">Try three free quotes →</span><span class="mobile-label">Three free quotes →</span></a></div></nav>
-<header class="hero"><div class="wrap hero-grid"><div><div class="eyebrow">Quoting software for UK tradespeople</div><h1 class="bathroom-hook">OK, YOU'VE WON AN <span>£8,500</span> BATHROOM REFURBISHMENT.</h1><p class="lead">That's great. But how much profit is actually in it for you?</p><p class="lead"><strong>In this example: £1,900 expected profit before tax — after costs, including your wage.</strong></p><div class="actions"><a class="button" href="/dashboard?try=1">Check the profit on your next job →</a><a class="button alt" href="#example">See what it checks</a><a class="button alt" href="/profitquote-job-sheet.pdf" download>Download free Job Sheet (PDF)</a></div><div class="micro">Three free guest quotes with unbranded PDFs. No registration or business details required.</div></div>
+<nav class="wrap" aria-label="Main navigation"><a class="brand pq-brand" href="/" aria-label="ProfitQuote home"><span class="pq-brand-mark" aria-hidden="true"></span><span>Profit<span class="pq-brand-q">Q</span>uote<small>Quote smarter. Protect profit.</small></span></a><details class="mobile-menu"><summary>Menu</summary><div class="mobile-menu-panel"><a href="#how">How it works</a><a href="/profitquote-customer-guide.pdf" target="_blank" rel="noopener">Customer Guide</a><a href="#example">Example</a><a href="/knowledge-centre.html">Trade Guides</a><a href="#pricing">Pricing</a><a href="/dashboard?login=1">Sign in</a></div></details><div class="links"><a href="#how">How it works</a><a href="/profitquote-customer-guide.pdf" target="_blank" rel="noopener">Customer Guide</a><a href="#example">Example</a><a class="guides-link" href="/knowledge-centre.html">Trade Guides</a><a href="#pricing">Pricing</a><a href="/dashboard?login=1">Sign in</a><a class="button pq-job-sheet" href="/profitquote-job-sheet.pdf" download>Free Job Sheet</a><a class="button" href="/dashboard?try=1"><span class="desktop-label">Try three free quotes →</span><span class="mobile-label">Three free quotes →</span></a></div></nav>
+<header class="hero"><div class="wrap hero-grid"><div><div class="eyebrow">Quoting software for UK tradespeople</div><h1 class="bathroom-hook">OK, YOU'VE WON AN <span>£8,500</span> BATHROOM REFURBISHMENT.</h1><p class="lead">That's great. But how much profit is actually in it for you?</p><p class="lead"><strong>In this example: £1,900 expected profit before tax — after costs, including your wage.</strong></p><div class="actions"><a class="button pq-job-sheet" href="/profitquote-job-sheet.pdf" download>Download free Job Sheet (PDF)</a><a class="button" href="/dashboard?try=1">Check the profit on your next job →</a><a class="button alt" href="#example">See what it checks</a></div><div class="micro">Three free guest quotes with unbranded PDFs. No registration or business details required.</div></div>
 <aside class="quote-card profit-example" aria-labelledby="bathroom-example-title">
   <div class="eyebrow">Illustrative example · before VAT</div>
   <h2 id="bathroom-example-title">What’s left from £8,500?</h2>
