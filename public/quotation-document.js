@@ -26,7 +26,10 @@ function render(currentQuoteData,currentUser){
   const rawItems=Array.isArray(qd.scopeTasks)&&qd.scopeTasks.length
     ? [...qd.scopeTasks,scopeText?'Job scope: '+scopeText:'',qd.extraNotes?'Additional details: '+qd.extraNotes:''].filter(Boolean)
     : [desc];
-  const bulletItems=rawItems.map(s=>`<li>${escapeHtml(s)}</li>`).join('');
+  const suppliedItems=Array.isArray(qd.costLibraryLines) ? qd.costLibraryLines.slice(0,25)
+    .filter(line=>line && typeof line.name==='string' && Number(line.quantity)>0)
+    .map(line=>line.name+' — '+Number(line.quantity)+' '+line.unit) : [];
+  const bulletItems=[...rawItems,...suppliedItems].map(s=>`<li>${escapeHtml(s)}</li>`).join('');
   const safeClientItems=String(qd.clientSuppliedItems||'Materials agreed separately')
     .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   const clientSupplyNote=qd.clientSuppliesMaterials

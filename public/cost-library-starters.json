@@ -1,0 +1,9 @@
+[
+  {"id":"wall-tiles","name":"White ceramic wall tiles","trade":"Tiling","unit":"m²","unitPence":2000,"source":"https://www.wickes.co.uk/Products/Tiles/Bathroom-Tiles/c/1000801","checked":"2026-12-08"},
+  {"id":"tile-adhesive-grout","name":"EVO-STIK wall tile adhesive and grout, 5 L","trade":"Tiling","unit":"tub","unitPence":2800,"source":"https://www.wickes.co.uk/EVO-STIK-White-for-Life-Wall-Tile-Adhesive%2BGrout---5L/p/253282","checked":"2026-12-08"},
+  {"id":"white-tile-grout","name":"Mapei flexible white tile grout, 2.5 kg","trade":"Tiling","unit":"bag","unitPence":1000,"source":"https://www.wickes.co.uk/Mapei-Flexible-White-Coloured-Tile-Grout---2-5kg/p/252715","checked":"2026-12-08"},
+  {"id":"basin-waste","name":"Wickes plated chrome basin waste kit","trade":"Bathroom","unit":"each","unitPence":700,"source":"https://www.wickes.co.uk/Wickes-Plated-Basin-Waste-Kit---Chrome/p/161436","checked":"2026-12-08"},
+  {"id":"click-basin-waste","name":"Wickes chrome click-clack basin waste","trade":"Bathroom","unit":"each","unitPence":1200,"source":"https://www.wickes.co.uk/Products/Bathrooms/Basins/Bathroom-Basin-Wastes/c/1000637","checked":"2026-12-08"},
+  {"id":"bath-trap","name":"FloPlast 40 mm low-level bath trap","trade":"Bathroom","unit":"each","unitPence":850,"source":"https://www.wickes.co.uk/Floplast-TLB45-White-Low-Level-Bath-Trap---40mm/p/159902","checked":"2026-12-08"},
+  {"id":"shower-tray","name":"Wickes Pearlstone quadrant shower tray, 800 × 800 mm","trade":"Bathroom","unit":"each","unitPence":8900,"source":"https://www.wickes.co.uk/Products/Bathrooms/Showers-Enclosures/Shower-Trays/c/1001051","checked":"2026-12-08"}
+]

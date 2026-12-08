@@ -48,6 +48,7 @@ app.use('/api/billing',require('./routes/billing').router);
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/guest', require('./routes/guest'));
 app.use('/api/quotes', require('./routes/quotes'));
+app.use('/api/cost-library', require('./routes/cost-library'));
 app.use('/api/issues', require('./routes/issues'));
 app.use('/api/settings', require('./routes/settings'));
 app.use('/api/admin', require('./routes/admin'));

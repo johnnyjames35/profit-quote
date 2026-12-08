@@ -10,6 +10,7 @@ function harness(){
   const context=vm.createContext({currentUser:{id:7},editingQuoteId:45,currentBuilderStep:4,
     currentQuoteData:null,quotes:[{id:45,total:7661,quote_data:{costChecks:['fuel']}}],
     needsSkip:true,needsScaffold:false,clientSuppliesMaterials:true,selectedRisk:'med',
+    window:{dispatchEvent(){}},Event,
     document:{getElementById:el},localStorage:{setItem:(k,v)=>storage.set(k,v),getItem:k=>storage.get(k),removeItem:k=>storage.delete(k)},
     readCostChecks:()=>['fuel','waste'],restoreCostChecks:value=>context.checks=value,
     configureJobScope(){},restoreGuidedScope:()=>vm.runInContext('saveBuilderDraft()',context),

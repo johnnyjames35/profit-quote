@@ -45,6 +45,16 @@ CREATE TABLE IF NOT EXISTS guest_sessions (
 );
 CREATE INDEX IF NOT EXISTS guest_sessions_ip_created_idx ON guest_sessions(ip_hash, created_at);
 
+CREATE TABLE IF NOT EXISTS cost_library_rates (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name VARCHAR(100) NOT NULL,
+  trade VARCHAR(60) NOT NULL,
+  unit VARCHAR(12) NOT NULL,
+  unit_pence INTEGER NOT NULL CHECK (unit_pence BETWEEN 0 AND 10000000)
+);
+CREATE INDEX IF NOT EXISTS cost_library_rates_user_idx ON cost_library_rates (user_id);
+
 CREATE TABLE IF NOT EXISTS quotes (
   id SERIAL PRIMARY KEY,
   user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
