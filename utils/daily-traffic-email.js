@@ -28,10 +28,10 @@ async function funnelForDate(pool, date) {
     WHERE ${inDay} AND event_type = ANY($2) GROUP BY event_type
     UNION ALL
     SELECT 'first_quote', COUNT(*)::int FROM (${firstQuoteDates}) AS first_quotes WHERE ${inDay}
-  `, [date, ['page_viewed', 'trial_click', 'account_created', 'subscription_started']]);
+  `, [date, ['page_viewed', 'trial_click', 'free_quote_click', 'payg_quote_click', 'account_created', 'subscription_started']]);
   const values = { visitors: 0, trialClicks: 0, accounts: 0, firstQuotes: 0, paid: 0 };
-  const map = { page_viewed: 'visitors', trial_click: 'trialClicks', account_created: 'accounts', first_quote: 'firstQuotes', subscription_started: 'paid' };
-  for (const row of result.rows) values[map[row.event_type]] = row.count;
+  const map = { page_viewed: 'visitors', trial_click: 'trialClicks', free_quote_click: 'trialClicks', payg_quote_click: 'trialClicks', account_created: 'accounts', first_quote: 'firstQuotes', subscription_started: 'paid' };
+  for (const row of result.rows) values[map[row.event_type]] += row.count;
   return values;
 }
 function alertsFor(report, previous, weekAgo, funnel) {
@@ -72,7 +72,7 @@ function reportHtml({ portfolio, date, funnel, previousFunnel, weekFunnel }) {
     ${alertHtml}<h3>ProfitQuote customer funnel — ${date}</h3>
     <table cellpadding="6"><tr><th>Stage</th><th>Count</th><th>Day</th><th>Week</th></tr>
     <tr><td>Visitors</td><td>${funnel.visitors}</td><td>${pct(funnel.visitors, previousFunnel.visitors)}</td><td>${pct(funnel.visitors, weekFunnel.visitors)}</td></tr>
-    <tr><td>Trial clicks</td><td>${funnel.trialClicks}</td><td>${pct(funnel.trialClicks, previousFunnel.trialClicks)}</td><td>${pct(funnel.trialClicks, weekFunnel.trialClicks)}</td></tr>
+    <tr><td>Quote CTA clicks (combined)</td><td>${funnel.trialClicks}</td><td>${pct(funnel.trialClicks, previousFunnel.trialClicks)}</td><td>${pct(funnel.trialClicks, weekFunnel.trialClicks)}</td></tr>
     <tr><td>Accounts</td><td>${funnel.accounts}</td><td>${pct(funnel.accounts, previousFunnel.accounts)}</td><td>${pct(funnel.accounts, weekFunnel.accounts)}</td></tr>
     <tr><td>First quotes</td><td>${funnel.firstQuotes}</td><td>${pct(funnel.firstQuotes, previousFunnel.firstQuotes)}</td><td>${pct(funnel.firstQuotes, weekFunnel.firstQuotes)}</td></tr>
     <tr><td>Paid</td><td>${funnel.paid}</td><td>${pct(funnel.paid, previousFunnel.paid)}</td><td>${pct(funnel.paid, weekFunnel.paid)}</td></tr></table>

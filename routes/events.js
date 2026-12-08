@@ -2,7 +2,10 @@ const router = require('express').Router();
 const auth = require('../middleware/auth');
 
 const {sendToGA, requestContext}=require('../utils/ga');
-const PUBLIC_EVENT_TYPES = new Set(['page_viewed', 'trial_click']);
+const QUOTE_CLICKS = new Set(['free_quote_click', 'payg_quote_click']);
+const CTA_SOURCES = new Set(['direct','internal','referral','google','linkedin','bing','facebook','tiktok','instagram','youtube','newsletter','chatgpt.com','other']);
+const CTA_PLACEMENTS = new Set(['homepage', 'overhead-and-profit-calculator', 'how-to-calculate-construction-overheads']);
+const PUBLIC_EVENT_TYPES = new Set(['page_viewed', 'trial_click', ...QUOTE_CLICKS]);
 // Account creation is server-owned; older clients must not duplicate it.
 const AUTHENTICATED_FUNNEL_EVENTS = new Set(['quote_started', 'quote_saved', 'save_prompt_shown', 'quote_downloaded', 'checkout_started', 'signup_screen_viewed', 'signup_attempted', 'signup_failed']);
 
@@ -37,12 +40,16 @@ router.post('/', async (req, res) => {
   if (!PUBLIC_EVENT_TYPES.has(event_type)) return res.status(400).json({ error: 'unsupported public event_type' });
   try {
     const pool = req.app.locals.pool;
+    const click = QUOTE_CLICKS.has(event_type);
+    const placement = click && CTA_PLACEMENTS.has(req.body.cta_placement) ? req.body.cta_placement : null;
+    if (click && (req.get('dnt') === '1' || req.get('sec-gpc') === '1')) return res.json({success:true,ignored:true});
+    const safeSource = click ? (CTA_SOURCES.has(source) ? source : 'other') : (typeof source === 'string' ? source.slice(0, 50) : null);
     await pool.query(
-      'INSERT INTO events (event_type, user_id, source) VALUES ($1,$2,$3)',
-      [event_type, null, typeof source === 'string' ? source.slice(0, 50) : null]
+      'INSERT INTO events (event_type, user_id, source, meta) VALUES ($1,$2,$3,$4)',
+      [event_type, null, safeSource, placement ? {cta_placement:placement} : null]
     );
     res.json({ success: true });
-    sendToGA(event_type, null, source, requestContext(req)); // fire-and-forget, never blocks or breaks the existing response
+    sendToGA(event_type, null, safeSource, requestContext(req), placement ? {cta_placement:placement} : {}); // fire-and-forget, never blocks or breaks the existing response
   } catch(e) {
     res.status(500).json({ error: e.message });
   }

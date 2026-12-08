@@ -19,7 +19,7 @@
   'use strict';
   if (window.pqAnalytics || /\/(admin|monitoring)(\.html)?(?:\/|$)/.test(location.pathname)) return;
   const KEY = 'pq_posthog_consent';
-  const EVENTS = new Set(['page_viewed','trial_click','quote_started','quote_completed','anonymous_quote_completed',
+  const EVENTS = new Set(['page_viewed','trial_click','free_quote_click','payg_quote_click','quote_started','quote_completed','anonymous_quote_completed',
     'save_prompt_shown','quote_saved','quote_downloaded','signup_screen_viewed','signup_attempted','signup_failed',
     'checkout_started','account_created']);
   let choice = null, sdk = null, loading = false, settings = null, account = null, authToken = null;

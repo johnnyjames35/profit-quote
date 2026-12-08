@@ -170,6 +170,8 @@ router.get('/funnel', requireAdmin, async (req, res) => {
       linkedinVisitors: linkedinVisitors.rows[0].c,
       googleVisitors: googleVisitors.rows[0].c,
       trialClicks: trialClicks.rows[0].c,
+      freeQuoteClicks: count('free_quote_click'),
+      paygQuoteClicks: count('payg_quote_click'),
       accountsCreated: accountsCreated.rows[0].c,
       recordedSignups: count('account_created'),
       firstQuotes: firstQuotes.rows[0].c,

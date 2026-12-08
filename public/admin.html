@@ -455,8 +455,17 @@ tbody td { padding: 14px 18px; font-size: 0.875rem; vertical-align: middle; }
           <div class="stat-val cyan" id="f-google">—</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Free Quote CTA Clicks</div>
+          <div class="stat-label">Free Quote Clicks</div>
+          <div class="stat-val amber" id="f-free-quote-clicks">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">£5 Quote Clicks</div>
+          <div class="stat-val amber" id="f-payg-quote-clicks">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Older Quote Clicks (Mixed)</div>
           <div class="stat-val amber" id="f-trial-clicks">—</div>
+          <div class="stat-sub">Previously recorded together; cannot be split.</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">New Accounts Still Present</div>
@@ -1026,6 +1035,8 @@ async function loadFunnel() {
     document.getElementById('f-linkedin').textContent = data.linkedinVisitors;
     document.getElementById('f-google').textContent = data.googleVisitors;
     document.getElementById('f-trial-clicks').textContent = data.trialClicks;
+    document.getElementById('f-free-quote-clicks').textContent = data.freeQuoteClicks ?? '—';
+    document.getElementById('f-payg-quote-clicks').textContent = data.paygQuoteClicks ?? '—';
     document.getElementById('f-accounts').textContent = data.accountsCreated;
     document.getElementById('f-recorded-signups').textContent = data.recordedSignups;
     document.getElementById('f-signup-views').textContent = data.signupViews;

@@ -1,11 +1,11 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const express=require('express');
-function browser({beacon=true,dnt=false,gpc=false,referrer='https://www.google.co.uk/search?q=private',search=''}={}) {
+function browser({beacon=true,dnt=false,gpc=false,referrer='https://www.google.co.uk/search?q=private',search='',page='/knowledge-centre.html'}={}) {
   const events=[],handlers={},navigations=[],attributes={};
   const context={window:{pqGAContext:async()=>({client_id:'123.456',session_id:'1793229000',page_location:'https://profitquote.co.uk/knowledge-centre.html'})},
     navigator:{doNotTrack:dnt?'1':'0',globalPrivacyControl:gpc,sendBeacon:(url,body)=>{if(beacon)events.push({url,body});return beacon;}},
     document:{referrer,documentElement:{setAttribute:(key,value)=>{attributes[key]=value;}},addEventListener:(type,handler)=>{handlers[type]=handler;}},
-    location:{origin:'https://profitquote.co.uk',hostname:'profitquote.co.uk',href:'https://profitquote.co.uk/knowledge-centre.html',search,assign:url=>navigations.push(url)},
+    location:{origin:'https://profitquote.co.uk',hostname:'profitquote.co.uk',href:'https://profitquote.co.uk'+page,search,assign:url=>navigations.push(url)},
     URL,URLSearchParams,Blob,fetch:async(url,options)=>{events.push({url,body:new Blob([options.body])});return {ok:true};}};
   const source=fs.readFileSync('public/public-events.js','utf8');vm.runInNewContext(source,context);
   return {context,events,handlers,navigations,source,attributes};
@@ -19,11 +19,23 @@ function click(b,{href='https://profitquote.co.uk/dashboard?source=guide&try=1',
 }
 test('delegated article CTA preserves navigation and sends exactly once with original GA identity',async()=>{
  const b=browser();const prevented=click(b);await flush();assert.equal(prevented(),true);assert.equal(b.events.length,1);
- const event=JSON.parse(await b.events[0].body.text());assert.equal(event.event_type,'trial_click');assert.equal(event.source,'google');assert.equal(event.analytics.client_id,'123.456');
+ const event=JSON.parse(await b.events[0].body.text());assert.equal(event.event_type,'free_quote_click');assert.equal(event.source,'google');assert.equal(event.analytics.client_id,'123.456');
  assert.equal(b.navigations.length,1);assert.ok(!JSON.stringify(event).includes('q=private'));
  vm.runInNewContext(b.source,b.context);click(b,{ctrlKey:true});await flush();assert.equal(b.events.length,2,'loading script twice must not duplicate handlers');
  click(b,{type:'auxclick',button:1});await flush();assert.equal(b.events.length,3);assert.equal(b.navigations.length,1,'modified and middle click retain browser behaviour');
  click(b,{href:'https://other.example/dashboard?try=1'});click(b,{defaultPrevented:true});await flush();assert.equal(b.events.length,3);
+});
+test('paid CTA is separate, preserves calculator placement and discards query/form text',async()=>{
+ const b=browser({page:'/overhead-and-profit-calculator',search:'?utm_source=private%40example.invalid'});
+ click(b,{href:'https://profitquote.co.uk/dashboard?try=1&buy=payg&source=unsanitised'});
+ await flush();
+ const event=JSON.parse(await b.events[0].body.text());
+ assert.equal(event.event_type,'payg_quote_click');
+ assert.equal(event.source,'other');
+ assert.equal(event.cta_placement,'overhead-and-profit-calculator');
+ assert.ok(!JSON.stringify(event).includes('private'));
+ assert.ok(!JSON.stringify(event).includes('unsanitised'));
+ assert.equal(b.navigations.length,1);
 });
 test('beacon rejection falls back, spoofed search referrer is not Google, measurement errors never block CTA',async()=>{
  const b=browser({beacon:false,referrer:'https://google.com.attacker.invalid/'});click(b);await flush();assert.equal(b.events.length,1);assert.equal(JSON.parse(await b.events[0].body.text()).source,'referral');

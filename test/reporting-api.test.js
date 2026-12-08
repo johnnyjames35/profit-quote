@@ -31,6 +31,13 @@ test('events persist in PostgreSQL and admin funnel retrieves them with auth and
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), { success: true });
   }
+  assert.equal((await post('/api/events', { event_type:'free_quote_click', source:'google', cta_placement:'overhead-and-profit-calculator' })).status, 200);
+  assert.equal((await post('/api/events', { event_type:'payg_quote_click', source:'private@example.invalid', cta_placement:'private@example.invalid', user_id:999 })).status, 200);
+  const ctaRows = (await db.query("SELECT event_type,user_id,source,meta FROM events WHERE event_type IN ('free_quote_click','payg_quote_click') ORDER BY event_type")).rows;
+  assert.deepEqual(ctaRows, [
+    {event_type:'free_quote_click',user_id:null,source:'google',meta:{cta_placement:'overhead-and-profit-calculator'}},
+    {event_type:'payg_quote_click',user_id:null,source:'other',meta:null}
+  ]);
   assert.equal((await post('/api/events', { event_type: 'quote_started' })).status, 400);
   assert.equal((await post('/api/events/funnel', { event_type: 'quote_started' })).status, 401);
   const guestId = '00000000-0000-4000-8000-000000000001';
@@ -52,6 +59,8 @@ test('events persist in PostgreSQL and admin funnel retrieves them with auth and
   for (const key of ['totalVisitors', 'googleVisitors', 'trialClicks', 'guestStarts', 'quoteStarts', 'quoteSends', 'quoteDownloads']) assert.equal(data[key], 1, key);
   const all = await (await request('/api/admin/funnel?period=all', { headers: { Authorization: `Bearer ${admin}` } })).json();
   assert.equal(all.totalVisitors, 2);
+  assert.equal(data.freeQuoteClicks, 1);
+  assert.equal(data.paygQuoteClicks, 1);
   const daily = await request('/api/admin/reporting/daily', { headers: { Authorization: `Bearer ${admin}` } });
   // Missing Google credentials must remain a JSON failure, never fabricated zeros.
   assert.equal(daily.status, 502);
