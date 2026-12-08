@@ -447,6 +447,8 @@ textarea.field-input{resize:vertical;min-height:80px;}
 #subscription-dialog .btn-action{margin-top:8px;}
 </style>
 <script src="/quotation-document.js"></script>
+<script defer src="/cost-library.js"></script>
+<link rel="stylesheet" href="/cost-library.css">
 <style>
 .signup-policy{margin:18px 0;color:#b9cbd3;font-size:13px;line-height:1.65}
 .signup-policy a{color:#ffc20a;text-decoration:underline;text-underline-offset:3px}
@@ -955,7 +957,37 @@ textarea.field-input{resize:vertical;min-height:80px;}
       <div id="step-4" style="display:none;">
         <div class="card">
           <div class="card-title">Materials & Markup</div>
-          <div class="field-group"><label class="field-label">Materials you are supplying (£)</label><input class="field-input" id="q-materials" type="number" placeholder="e.g. 800"></div>
+          <div class="field-group"><label class="field-label" for="q-materials" id="q-manual-materials-label">Materials you are supplying (£)</label><input class="field-input" id="q-materials" type="number" placeholder="e.g. 800"></div>
+          <details id="cost-library" class="pq-cost-library">
+            <summary>Cost Library <span id="cost-library-summary"></span></summary>
+            <div class="pq-cost-content">
+              <p class="field-hint">Starter prices are UK retail references, including VAT and excluding delivery. Check your supplier and enter costs on the same VAT basis as the rest of your quote.</p>
+              <div class="pq-cost-fields">
+                <label class="field-label">Search rates<input class="field-input" id="cost-search" type="search" placeholder="Tiles, grout, basin waste…"></label>
+                <label class="field-label">Trade<select class="field-input" id="cost-trade"><option value="">All trades</option></select></label>
+              </div>
+              <p class="field-hint" id="cost-status" role="status"></p>
+              <div id="cost-results"></div>
+              <button class="risk-btn" id="cost-new-rate" type="button" aria-controls="cost-form" aria-expanded="false">+ Add your rate</button>
+              <p class="field-hint" id="cost-guest-hint" hidden>Sign in to save a private library of your own rates.</p>
+              <form id="cost-form" hidden>
+                <div class="pq-cost-fields">
+                  <label class="field-label">Item name<input class="field-input" name="name" maxlength="100" required></label>
+                  <label class="field-label">Trade name<input class="field-input" name="trade" maxlength="60" required placeholder="e.g. Plumbing"></label>
+                  <label class="field-label">Unit<select class="field-input" name="unit"><option>each</option><option>m</option><option>m²</option><option>m³</option><option>kg</option><option>L</option><option>bag</option><option>box</option><option>pack</option><option>tub</option><option>hour</option><option>day</option></select></label>
+                  <label class="field-label">Unit cost (£)<input class="field-input" name="price" type="number" inputmode="decimal" min="0" max="100000" step="0.01" required></label>
+                </div>
+                <button class="risk-btn active-low" type="submit">Save rate</button>
+                <button class="risk-btn" id="cost-cancel" type="button">Cancel</button>
+              </form>
+              <div id="cost-lines-section" hidden>
+                <h3>Items on this quote</h3>
+                <p class="field-hint">These items count towards your materials subtotal. Enter any extra costs in the fields above or below once.</p>
+                <div id="cost-lines"></div>
+                <p class="pq-cost-subtotal">Library costs <strong id="cost-subtotal" aria-live="polite"></strong></p>
+              </div>
+            </div>
+          </details>
           <div class="field-group"><label class="field-label">Minimum Markup % on Materials</label><input class="field-input" id="q-markup" type="number" min="0" placeholder="e.g. 20"><div class="field-hint">ProfitQuote will still protect the target margin across the complete job.</div></div>
           <div class="field-group">
             <label class="field-label">Is the client supplying any materials?</label>
@@ -1510,6 +1542,15 @@ let editingQuoteId = null; // null = new quote, number = editing existing
 let currentBuilderStep = 1;
 const BUILDER_DRAFT_KEY = 'pq_builder_draft_v1';
 let restoringBuilderDraft=false;
+let costLibraryLines=[];
+function setCostLibraryLines(lines, persist=false){
+  costLibraryLines=Array.isArray(lines)?lines.slice(0,25):[];
+  window.dispatchEvent(new Event('pq:cost-lines'));
+  if(persist){updateProfitNudges();saveBuilderDraft();}
+}
+function costLibraryPence(){
+  return costLibraryLines.reduce((total,line)=>total+Math.round(line.unitPence*line.quantity),0);
+}
 const BUILDER_STEP_FIELDS = ['q-other-category','q-trade-work','q-trade-condition','q-trade-quantity','q-roof-work','q-roof-type','q-roof-area','q-roof-access','q-roof-waste','q-roof-measurements','q-job-scale','q-property-type','q-room-count','q-scope-details','q-job-type','q-scope-tasks','q-extra','q-desc','q-customer','q-email','q-postcode',
   'q-trade-measurements','q-length-m','q-width-m','q-height-m','q-length-ft','q-width-ft','q-height-ft',
   'q-days','q-day-rate','q-overhead','q-materials','q-markup','q-client-materials','q-skip-size','q-skip-quantity','q-skip-cost','q-scaffold-cost',
@@ -1517,7 +1558,7 @@ const BUILDER_STEP_FIELDS = ['q-other-category','q-trade-work','q-trade-conditio
 
 function saveBuilderDraft(){
   if(restoringBuilderDraft||!currentUser) return;
-  const draft = { completedQuote:currentQuoteData, owner:String(currentUser.id), quoteId:editingQuoteId, costChecks:readCostChecks(), step: currentBuilderStep, needsSkip, needsScaffold, clientSuppliesMaterials, selectedRisk, fields: {} };
+  const draft = { completedQuote:currentQuoteData, owner:String(currentUser.id), quoteId:editingQuoteId, costChecks:readCostChecks(), costLibraryLines, step: currentBuilderStep, needsSkip, needsScaffold, clientSuppliesMaterials, selectedRisk, fields: {} };
   BUILDER_STEP_FIELDS.forEach(id=>{
     const el = document.getElementById(id);
     if(el) draft.fields[id] = el.value;
@@ -1542,6 +1583,7 @@ function restoreBuilderDraft(){
     restoringBuilderDraft=true;
     editingQuoteId=draft.quoteId||null;
     currentQuoteData=saved?{...saved,quote_data:{...saved.quote_data}}:null;
+    setCostLibraryLines(draft.costLibraryLines ?? saved?.quote_data?.costLibraryLines);
     document.getElementById('q-job-type').value=draft.fields?.['q-job-type']||'';
     document.getElementById('q-other-category').value=draft.fields?.['q-other-category']||'';
     configureJobScope();
@@ -1799,7 +1841,7 @@ function updateProfitNudges(){
   const profitEl=document.getElementById('profit-nudge');
   profitEl.hidden=target>=30;
   if(target>=30){profitEl.textContent='';return;}
-  const inputs={days:value('q-days')||1,dayRate:value('q-day-rate'),overheadPerDay:value('q-overhead'),materials:value('q-materials'),markup:value('q-markup'),
+  const inputs={days:value('q-days')||1,dayRate:value('q-day-rate'),overheadPerDay:value('q-overhead'),materials:value('q-materials')+costLibraryPence()/100,markup:value('q-markup'),
     skipCost:needsSkip?Math.max(1,Math.min(20,parseInt(document.getElementById('q-skip-quantity').value,10)||1))*value('q-skip-cost'):0,
     scaffoldCost:needsScaffold?value('q-scaffold-cost'):0,contingency:value('q-contingency'),vatRate:0};
   const normal=calculateProtectedPrice({...inputs,profitTarget:30});
@@ -2115,6 +2157,8 @@ function doLogout(){
   localStorage.removeItem('pq_guest_token');
   sessionStorage.removeItem(QUOTE_RETURN_KEY);
   token=null; currentUser=null; showLogin();
+  setCostLibraryLines([]);
+  window.dispatchEvent(new Event('pq:cost-account-cleared'));
 }
 
 function populateUserUI(){
@@ -2506,7 +2550,8 @@ document.getElementById('q-postcode').value=qd.postcode||q.postcode||'';
 document.getElementById('q-days').value=q.days||qd.days||1;
 document.getElementById('q-day-rate').value=q.day_rate??qd.day_rate??currentUser?.day_rate??200;
 document.getElementById('q-overhead').value=qd.overheadPerDay??currentUser?.overhead_per_day??50;
-document.getElementById('q-materials').value=qd.materials||q.materials||0;
+document.getElementById('q-materials').value=qd.manualMaterials??qd.materials??q.materials??0;
+  setCostLibraryLines(qd.costLibraryLines);
   document.getElementById('q-markup').value=q.markup_percent??currentUser?.markup_percent??20;
   setClientMaterials(!!qd.clientSuppliesMaterials);
   document.getElementById('q-client-materials').value=qd.clientSuppliedItems||'';
@@ -2812,6 +2857,7 @@ function resetBuilder(){
   restoreCostChecks([]);
   clearBuilderDraft();
   editingQuoteId=null;
+  setCostLibraryLines([]);
   ['q-other-category','q-trade-work','q-trade-condition','q-trade-quantity','q-roof-work','q-roof-type','q-roof-area','q-roof-access','q-roof-waste','q-roof-measurements','q-job-scale','q-property-type','q-room-count','q-scope-details','q-job-type','q-scope-tasks','q-extra','q-desc','q-customer','q-email','q-postcode','q-days','q-materials','q-length-m','q-length-ft','q-width-m','q-width-ft','q-height-m','q-height-ft'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
   document.getElementById('dimension-fields').open=false;
   document.getElementById('roof-measurements').open=false;
@@ -2915,7 +2961,8 @@ async function generateQuote(){
   const days=parseFloat(document.getElementById('q-days').value)||1;
   const dayRate=Math.max(0,parseFloat(document.getElementById('q-day-rate').value)||0);
   const overheadPerDay=Math.max(0,parseFloat(document.getElementById('q-overhead').value)||0);
-  const materials=Math.max(0,parseFloat(document.getElementById('q-materials').value)||0);
+  const manualMaterials=Math.max(0,parseFloat(document.getElementById('q-materials').value)||0);
+  const materials=manualMaterials+costLibraryPence()/100;
   const markup=Math.max(0,parseFloat(document.getElementById('q-markup').value)||0);
   const contingency=Math.max(0,parseFloat(document.getElementById('q-contingency').value)||0);
   const profitTarget=Math.max(0,Math.min(80,parseFloat(document.getElementById('q-profit-target').value)||0));
@@ -2970,7 +3017,7 @@ async function generateQuote(){
     markup_percent:markup,
     profit_target:profitTarget,
     other_costs:scaffoldCost>0?'Scaffolding: £'+scaffoldCost:null,
-    quote_data:{customer_email:document.getElementById('q-email').value,pricingVersion:2,labour,materials,mats,directLabourCost,overheadPerDay,overheadCost,knownCost,protectedCost,subtotalExVat,contingencyAmt,contingencyPrice,vatRate,vatAmount,total,profit,profitPct,markup,contingency,risk:selectedRisk,roomSummary,builderDetails,jobType,jobScope,costChecks:readCostChecks(),scopeTasks:[...selectedScopeTasks],extraNotes,skipCost,skipPrice,skipUnitCost,skipQuantity,clientSuppliesMaterials,clientSuppliedItems,scaffoldCost,scaffoldPrice,lenM,widM,lenFt,widFt,heightM,postcode:document.getElementById('q-postcode').value},
+    quote_data:{customer_email:document.getElementById('q-email').value,pricingVersion:2,labour,materials,manualMaterials,costLibraryLines:costLibraryLines.map(line=>({...line})),mats,directLabourCost,overheadPerDay,overheadCost,knownCost,protectedCost,subtotalExVat,contingencyAmt,contingencyPrice,vatRate,vatAmount,total,profit,profitPct,markup,contingency,risk:selectedRisk,roomSummary,builderDetails,jobType,jobScope,costChecks:readCostChecks(),scopeTasks:[...selectedScopeTasks],extraNotes,skipCost,skipPrice,skipUnitCost,skipQuantity,clientSuppliesMaterials,clientSuppliedItems,scaffoldCost,scaffoldPrice,lenM,widM,lenFt,widFt,heightM,postcode:document.getElementById('q-postcode').value},
     total:total,
     profit_percent:profitPct
   };
