@@ -2,6 +2,7 @@
   var form = document.getElementById('oh-form');
   if (!form) return;
   var out = document.getElementById('oh-result');
+  var next = document.getElementById('oh-next');
   var money = function (n) { return n.toLocaleString('en-GB', { style: 'currency', currency: 'GBP' }); };
   function val(id) { return Number(document.getElementById(id).value); }
   window.pqOverheadCalc = function (i) {
@@ -16,7 +17,7 @@
     e.preventDefault();
     var i = { overheads: val('oh-overheads'), billableDays: val('oh-days'), dayRate: val('oh-rate'), jobDays: val('oh-jobdays'), materials: val('oh-materials'), margin: val('oh-margin') };
     var bad = [i.overheads, i.dayRate, i.jobDays, i.materials].some(function (n) { return !isFinite(n) || n < 0; }) || !isFinite(i.billableDays) || i.billableDays < 1 || !isFinite(i.margin) || i.margin < 0 || i.margin >= 100;
-    if (bad) { out.textContent = 'Check your figures: costs must be £0 or more, billable days at least 1, and the profit margin between 0% and 99%.'; return; }
+    if (bad) { out.textContent = 'Check your figures: costs must be £0 or more, billable days at least 1, and the profit margin between 0% and 99%.'; if (next) next.hidden = true; return; }
     var r = window.pqOverheadCalc(i);
     out.textContent = '';
     [
@@ -33,5 +34,6 @@
       p.appendChild(document.createTextNode(row[1]));
       out.appendChild(p);
     });
+    if (next) next.hidden = false;
   });
 })();
