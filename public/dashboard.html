@@ -2341,6 +2341,8 @@ history.replaceState({...appRoute(),depth:0},'');
 updateBackButtons();
 
 function switchTab(tab){
+  const openingNewBuilder = tab==='builder' && editingQuoteId===null &&
+    !document.getElementById('sec-builder')?.classList.contains('active');
   if(tab==='setup') void loadFirstQuoteRefund();
   if(tab!=='builder'&&document.getElementById('sec-builder')?.classList.contains('active')&&currentBuilderStep<6) saveBuilderDraft();
   ['home','quotes','builder','issues','setup'].forEach(t=>{
@@ -2360,6 +2362,7 @@ function switchTab(tab){
     const restored=restoreBuilderDraft();
     if(!restored&&!document.getElementById('q-job-type').value) applyTradeDefault();
     configureJobScope();
+    if(openingNewBuilder) window.pqAnalytics?.capture('quote_builder_opened');
   }
   rememberAppPage();
 }
