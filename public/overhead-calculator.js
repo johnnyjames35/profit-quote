@@ -35,5 +35,6 @@
       out.appendChild(p);
     });
     if (next) next.hidden = false;
+    window.pqAnalytics?.capture('calculator_result_shown');
   });
 })();
