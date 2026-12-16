@@ -1,0 +1,25 @@
+name: Verify measurement release
+on:
+  push:
+    branches: [verify/profitquote-measurement-dec16]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 94f456603549a8de67b65d82105e178727e1cbcd
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - run: npm run test:pdf
+        env:
+          PQ_OUTPUT_DIR: ${{ runner.temp }}/profitquote-test-output
