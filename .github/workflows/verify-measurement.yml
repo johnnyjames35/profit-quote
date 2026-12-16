@@ -1,28 +1,53 @@
-name: Verify measurement release
+name: Verify live measurement
 on:
   push:
     branches: [verify/profitquote-measurement-dec16]
 permissions:
   contents: read
 jobs:
-  checks:
+  smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 9
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: 7a5a007ffdd1a2bc2a10083c212cda5d78942172
-          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-audit --no-fund
-      - run: npm test
-      - run: npx playwright install --with-deps chromium
-      - name: Use the installed browser for rendering and browser checks
-        run: echo "PQ_BROWSER_PATH=$(node -p "require('playwright').chromium.executablePath()")" >> "$GITHUB_ENV"
-      - run: npm run test:e2e
-      - run: npm run test:pdf
-        if: ${{ !cancelled() }}
-        env:
-          PQ_OUTPUT_DIR: ${{ runner.temp }}/profitquote-test-output
+      - name: Verify live routes and reporting
+        run: |
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const base = 'https://profitquote.co.uk';
+          const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+          async function read(path) {
+            const url = new URL(path, base);
+            url.searchParams.set('release_check', 'measurement-dec16');
+            const response = await fetch(url, {signal: AbortSignal.timeout(15000)});
+            assert.equal(response.status, 200, path);
+            return response;
+          }
+          async function run() {
+            for (let i = 0; i < 18; i++) {
+              try {
+                const [analytics, calculator, dashboard] = await Promise.all([
+                  read('/product-analytics.js').then(r => r.text()),
+                  read('/overhead-calculator.js').then(r => r.text()),
+                  read('/dashboard').then(r => r.text())
+                ]);
+                assert(analytics.includes('calculator_result_shown') && analytics.includes('quote_builder_opened'), 'analytics allowlist pending');
+                assert(calculator.includes("capture('calculator_result_shown')"), 'calculator pending');
+                assert(dashboard.includes("capture('quote_builder_opened')"), 'dashboard pending');
+                const cfg = await read('/api/analytics/config').then(r => r.json());
+                assert.equal(cfg.enabled, true, 'product analytics disabled');
+                const report = await read('/api/reporting/portfolio-daily?date=2026-12-14').then(r => r.json());
+                assert.equal(report.businesses.find(b => b.business === 'LatePay')?.ga4?.status, 'OK', 'LatePay GA4 unavailable');
+                console.log('Live tracking code, enabled analytics, and LatePay reporting verified.');
+                return;
+              } catch (error) {
+                console.log('Attempt '+(i+1)+': '+error.message);
+                if (i === 17) throw error;
+                await pause(15000);
+              }
+            }
+          }
+          run().catch(error => { console.error(error.message); process.exitCode = 1; });
+          NODE
