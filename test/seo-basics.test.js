@@ -67,7 +67,10 @@ test('the demonstrated turnover versus profit opportunity answers its query dire
   assert.match(html, /<title>Turnover vs Profit: What’s the Difference\? \| ProfitQuote<\/title>/);
   assert.match(html, /<h1 class="article-h1">Turnover vs Profit: What’s the Difference\?<\/h1>/);
   assert.match(html, /Profit = turnover − business costs/);
-  assert.match(html, /"dateModified": "2026-10-27"/);
+  const updated = html.match(/Last updated: (\d{1,2} [A-Za-z]+ \d{4})/);
+  assert.ok(updated, 'the article shows an update date');
+  const visibleDate = new Date(updated[1] + ' 00:00:00 UTC').toISOString().slice(0, 10);
+  assert.ok(html.includes(`"dateModified": "${visibleDate}"`), 'structured and visible dates agree');
 });
 
 test('the builder quote template page targets commercial intent and routes readers into the free product', () => {
@@ -76,7 +79,7 @@ test('the builder quote template page targets commercial intent and routes reade
   assert.match(html, /<h1 class="article-h1">Free Builder Quote Template: How to Write a Professional Job Quote<\/h1>/);
   assert.match(html, /"dateModified": "2026-09-01"/);
   assert.match(html, /href="\/dashboard\?try=1&amp;source=builder-quote-template"/);
-  assert.match(html, /7-day unlimited free trial with an account\. No card required\./);
+  assert.match(html, /href="\/dashboard\?try=1&amp;source=builder-quote-template">Create a Profit-Checked Quote Free/);
   assert.match(html, /<script src="\/public-events.js\?v=[a-f0-9]{12}"><\/script>/);
 });
 
