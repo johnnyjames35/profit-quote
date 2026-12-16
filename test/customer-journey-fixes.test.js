@@ -3,14 +3,21 @@ const express=require('express'),jwt=require('jsonwebtoken'),https=require('node
 const ga=require('../utils/ga');
 const identity={client_id:'123456.789012',session_id:'1792000000',page_location:'https://profitquote.co.uk/dashboard'};
 
-test('explicit sign-in wins over guest, expired and registered tokens without erasing drafts',()=>{
+test('explicit sign-in wins over guest, expired and registered tokens without erasing drafts',async()=>{
  const html=fs.readFileSync('public/dashboard.html','utf8');
- const boot=html.slice(html.indexOf('if(resetTokenFromUrl){'),html.indexOf('function showLogin(){'));
- for(const token of ['guest-token','expired-token','registered-token',null]){
-   const calls=[];vm.runInNewContext(boot,{resetTokenFromUrl:null,urlParams:new URLSearchParams('login=1'),token,showLogin:()=>calls.push('login'),initApp:()=>calls.push('app'),startGuest:()=>calls.push('guest')});
-   assert.deepEqual(calls,['login']);
- }
- const calls=[];vm.runInNewContext(boot,{resetTokenFromUrl:'reset-secret',urlParams:new URLSearchParams('login=1'),token:'guest',showReset:()=>calls.push('reset')});assert.deepEqual(calls,['reset']);
+ const start=html.indexOf('async function loadQuoteOffer(){');
+ const end=html.indexOf('function openQuoteOffer(){',start);
+ assert.ok(start>=0&&end>start);
+ const boot=html.slice(start,end)+'\nloadQuoteOffer();';
+ const run=async(resetTokenFromUrl,token)=>{
+   const calls=[];
+   await vm.runInNewContext(boot,{resetTokenFromUrl,urlParams:new URLSearchParams('login=1'),token,API:'',paidFirstOffer:false,
+     fetch:async()=>({ok:true,json:async()=>({paid_first:true})}),document:{getElementById:()=>({})},
+     showLogin:()=>calls.push('login'),initApp:()=>calls.push('app'),startGuest:()=>calls.push('guest'),showReset:()=>calls.push('reset')});
+   return calls;
+ };
+ for(const token of ['guest-token','expired-token','registered-token',null]) assert.deepEqual(await run(null,token),['login']);
+ assert.deepEqual(await run('reset-secret','guest'),['reset']);
 });
 
 test('Google tag context preserves browser identity, strips URLs and tolerates blocked tagging',async()=>{
