@@ -19,7 +19,10 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm test
       - run: npx playwright install --with-deps chromium
+      - name: Use the installed browser for rendering and browser checks
+        run: echo "PQ_BROWSER_PATH=$(node -p "require('playwright').chromium.executablePath()")" >> "$GITHUB_ENV"
       - run: npm run test:e2e
       - run: npm run test:pdf
+        if: ${{ !cancelled() }}
         env:
           PQ_OUTPUT_DIR: ${{ runner.temp }}/profitquote-test-output
