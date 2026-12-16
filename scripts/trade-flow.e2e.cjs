@@ -128,6 +128,7 @@ const {EventEmitter}=require('node:events');
     for(const trade of ['Tiler','Decorator','Landscaper']){
       await page.evaluate(trade=>{currentUser.trade=trade;resetBuilder();nextStep(2);},trade);
       assert.equal(await page.locator('#dimension-fields').isVisible(),true);
+      await page.locator('#dimension-fields > summary').click();
       await page.locator('#q-length-m').fill('4');await page.locator('#q-width-m').fill('3');assert.equal(await page.locator('#q-length-ft').inputValue(),'13.1');
       assert.match(await page.locator('#room-area').innerText(),/12.00 m²/);
     }

@@ -99,11 +99,14 @@ function classifySearchOpportunities(rows, { meaningfulImpressions = 5, lowImpre
   };
 }
 
-function reportingDimensionFilter(hostname) {
+function reportingDimensionFilter(hostname, { includeWwwAlias = false } = {}) {
+  const hostFilter = includeWwwAlias
+    ? { inListFilter: { values: [hostname, hostname.startsWith('www.') ? hostname.slice(4) : `www.${hostname}`], caseSensitive: false } }
+    : { stringFilter: { matchType: 'EXACT', value: hostname, caseSensitive: false } };
   return {
     andGroup: {
       expressions: [
-        { filter: { fieldName: 'hostName', stringFilter: { matchType: 'EXACT', value: hostname, caseSensitive: false } } },
+        { filter: { fieldName: 'hostName', ...hostFilter } },
         { notExpression: { filter: { fieldName: 'pagePath', stringFilter: { matchType: 'BEGINS_WITH', value: '/admin', caseSensitive: false } } } }
       ]
     }
@@ -118,7 +121,7 @@ async function getDailyAggregateSourceReport({ date = yesterday(), hostname: hos
   const token = await getAccessToken(config.credentials, fetchImpl);
   const gaUrl = `${GA4_API_BASE}/properties/${encodeURIComponent(config.propertyId)}:runReport`;
   const scUrl = `${SEARCH_CONSOLE_API_BASE}/sites/${encodeURIComponent(siteUrl)}/searchAnalytics/query`;
-  const dimensionFilter = reportingDimensionFilter(hostname);
+  const dimensionFilter = reportingDimensionFilter(hostname, { includeWwwAlias: true });
   const [gaResult, searchResult] = await Promise.allSettled([
     googlePost(gaUrl, { dateRanges: [{ startDate: date, endDate: date }], dimensionFilter, metrics: [{ name: 'activeUsers' }, { name: 'sessions' }] }, token, fetchImpl),
     googlePost(scUrl, { startDate: date, endDate: date }, token, fetchImpl)
