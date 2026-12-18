@@ -24,4 +24,12 @@ function knowledgeCentre(req, res, next) {
   });
 }
 
-module.exports = { knowledgeCentre, canonicalForPost, renderKnowledgeCentre };
+const GUIDES_DIR = path.join(__dirname, '../public/guides');
+function guideRedirect(req, res, next) {
+  const post = req.query.post;
+  if (canonicalForPost(post) !== INDEX_URL && fs.existsSync(path.join(GUIDES_DIR, `${post}.html`))) {
+    return res.redirect(301, `/guides/${post}.html`);
+  }
+  next();
+}
+module.exports = { knowledgeCentre, canonicalForPost, renderKnowledgeCentre, guideRedirect };
