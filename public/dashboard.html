@@ -1566,7 +1566,7 @@ function saveBuilderDraft(){
   const status=document.getElementById('draft-save-status');
   try{
     localStorage.setItem(BUILDER_DRAFT_KEY, JSON.stringify(draft));
-    if(status) status.textContent='Current draft kept on this device. Save to keep it in your account.';
+    if(status) status.textContent=currentUser.guest ? 'Draft kept on this device. No account needed to download an unbranded PDF.' : 'Current draft kept on this device. Save to keep it in your account.';
   }catch(e){if(status) status.textContent='This browser could not save your progress. Keep this page open until you generate your quote.';}
 }
 
